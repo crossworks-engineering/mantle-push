@@ -1,6 +1,6 @@
 # mantle-push — small Node service. Runs TS directly via Node's native type
 # stripping (Node >= 22.6), so there's no build step.
-FROM node:22-alpine
+FROM node:26-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
