@@ -1,0 +1,34 @@
+# Dependabot (production audit 2026-12-31, finding 5). The relay is on the open
+# internet and holds the push credentials, and had no update since 2026-06.
+# Weekly and grouped: one pull request per ecosystem. A new major is its own
+# pull request and its own decision. Security updates are a repository setting
+# (Settings > Code security); they ignore the schedule and the groups.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # A version must be 3 days old before it is proposed.
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

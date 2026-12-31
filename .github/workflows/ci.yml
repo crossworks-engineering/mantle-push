@@ -1,0 +1,47 @@
+# The gate of a pull request and of main: the type check, the unit tests, and
+# the smoke test against the running relay with the mock provider (the one
+# check that goes through hono, its Node server and pg).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine # as docker-compose.yml
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      PUSH_PROVIDER: mock
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22 # the Dockerfile's node:22-alpine
+      # pnpm at the version `packageManager` names.
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Smoke test (mock provider)
+        run: |
+          node src/migrate.ts
+          node src/index.ts &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8787/healthz && break; sleep 1; done
+          node scripts/smoke.ts
