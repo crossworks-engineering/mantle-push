@@ -6,7 +6,7 @@
 //   - FCM:  a fake token → an FCM-level error (UNREGISTERED/INVALID_ARGUMENT)
 //     means the service-account OAuth SUCCEEDED (a creds failure says "oauth").
 //
-//   node scripts/smoke-live.ts            (BASE_URL defaults to prod)
+//   bun scripts/smoke-live.ts             (BASE_URL defaults to prod)
 
 import { generateToken } from '../src/lib/tokens.ts';
 import { mintTicket } from '../src/lib/ticket.ts';

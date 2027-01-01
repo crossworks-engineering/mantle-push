@@ -1,19 +1,17 @@
-# mantle-push — small Node service. Runs TS directly via Node's native type
-# stripping (Node >= 22.6), so there's no build step.
-FROM node:26-alpine
+# mantle-push — small Bun service. Bun runs the TS directly, so there's no
+# build step. The Bun version is the one `packageManager` names.
+FROM oven/bun:1.5.0-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
 
 # Install deps first for layer caching.
-COPY package.json pnpm-lock.yaml* ./
-# pnpm at the version `packageManager` names. Node has no corepack since 25.
-RUN npm install -g "$(node -p "require('./package.json').packageManager")"
-RUN pnpm install --prod --frozen-lockfile || pnpm install --prod
+COPY package.json bun.lock bunfig.toml ./
+RUN bun install --production --frozen-lockfile
 
 COPY . .
 
 EXPOSE 8787
-# Strip TS types at runtime (no emit). Override the command in compose to run
-# migrations first.
-CMD ["node", "src/index.ts"]
+# Override the command in compose to run migrations first. The environment comes
+# from compose alone, never from a stray .env file.
+CMD ["bun", "--no-env-file", "src/index.ts"]

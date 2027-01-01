@@ -3,7 +3,7 @@
 # compose stack behind Caddy (see ../mantle/docker-compose.yml + the Caddyfile
 # site block; docs/deploy.md here).
 #
-#   docker compose up -d db          # just Postgres, then `pnpm dev` natively
+#   docker compose up -d db          # just Postgres, then `bun run dev` natively
 #   docker compose up --build        # full containerized stack
 #
 name: mantle-push
@@ -40,7 +40,7 @@ services:
     ports:
       - '8787:8787'
     # Run migrations then start. (In prod, a one-shot migrate step does this.)
-    command: ['sh', '-c', 'node src/migrate.ts && node src/index.ts']
+    command: ['sh', '-c', 'bun --no-env-file src/migrate.ts && exec bun --no-env-file src/index.ts']
 
 volumes:
   mantle_push_pgdata:

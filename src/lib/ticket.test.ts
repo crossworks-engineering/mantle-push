@@ -4,7 +4,7 @@
 // app (which only sees a finished ticket) must not be able to forge or extend
 // one. These tests pin: round-trip, expiry (incl. boundary), wrong-key,
 // signature tampering, payload tampering (exp extension), cross-instance
-// forgery, and every malformed shape. Run: `node --test`.
+// forgery, and every malformed shape. Run: `bun test`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

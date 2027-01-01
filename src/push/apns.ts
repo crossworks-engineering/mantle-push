@@ -18,10 +18,12 @@ export interface ApnsConfig {
   teamId: string;
   keyP8: string;
   production: boolean;
+  /** Another server in place of Apple's. For the tests. */
+  host?: string;
 }
 
 export function createApnsProvider(cfg: ApnsConfig): PushProvider {
-  const host = cfg.production ? PROD_HOST : SANDBOX_HOST;
+  const host = cfg.host ?? (cfg.production ? PROD_HOST : SANDBOX_HOST);
   let session: http2.ClientHttp2Session | null = null;
   let cachedToken: { jwt: string; mintedAt: number } | null = null;
 

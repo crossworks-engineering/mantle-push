@@ -1,6 +1,6 @@
 // Unit tests for the fixed-window rate limiter — the cost/blast-radius cap on a
 // leaked instance token. `now` is injected everywhere so the window arithmetic
-// is deterministic (no wall clock). Run: `node --test`.
+// is deterministic (no wall clock). Run: `bun test`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

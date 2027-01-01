@@ -1,7 +1,7 @@
 // Unit tests for the opaque-bearer-token primitives. Security-critical: these
 // back instance/routing tokens and their at-rest hashing, so we pin the exact
 // byte lengths, encoding, determinism, and the length-guarded constant-time
-// compare. Run: `node --test` (or `pnpm test`).
+// compare. Run: `bun test`.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

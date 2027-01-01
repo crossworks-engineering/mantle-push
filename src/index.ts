@@ -1,7 +1,6 @@
 // Server entrypoint. Validates config, opens the app, listens, and shuts down
 // cleanly (drains the DB pool + provider sessions).
 
-import { serve } from '@hono/node-server';
 import { assertLiveCredentials, config } from './config.ts';
 import { buildDefaultApp } from './app.ts';
 import { closePool } from './db.ts';
@@ -17,14 +16,20 @@ const sweep = setInterval(() => {
 }, 60_000);
 sweep.unref();
 
-const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
-  console.log(`mantle-push listening on :${info.port} — provider: ${deps.dispatcher.describe()}`);
+const server = Bun.serve({
+  fetch: app.fetch,
+  port: config.port,
+  // Seconds, the most Bun takes. Its default of 10 can cut a slow request, and
+  // is below the 2 minutes that Caddy keeps an idle connection to us: Caddy
+  // could send on one we just closed.
+  idleTimeout: 255,
 });
+console.log(`mantle-push listening on :${server.port} — provider: ${deps.dispatcher.describe()}`);
 
 async function shutdown(signal: string): Promise<void> {
   console.log(`\n${signal} — shutting down`);
   clearInterval(sweep);
-  server.close();
+  void server.stop();
   await deps.dispatcher.close();
   await closePool();
   process.exit(0);

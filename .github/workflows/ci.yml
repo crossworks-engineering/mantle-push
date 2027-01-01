@@ -1,6 +1,6 @@
 # The gate of a pull request and of main: the type check, the unit tests, and
 # the smoke test against the running relay with the mock provider (the one
-# check that goes through hono, its Node server and pg).
+# check that goes through hono, Bun's server and pg).
 name: ci
 
 on:
@@ -31,20 +31,21 @@ jobs:
       PUSH_PROVIDER: mock
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          node-version: 26 # the Dockerfile's node:26-alpine
-      # pnpm at the version `packageManager` names, as in the Dockerfile.
-      - run: npm install -g "$(node -p "require('./package.json').packageManager")"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
-      - name: Smoke test (mock provider)
+          bun-version-file: package.json # packageManager
+      # Dependabot moves the Dockerfile alone: move packageManager with it.
+      - name: The image has the same Bun
+        run: grep -qx "FROM oven/bun:$(bun -v)-alpine" Dockerfile
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      # The image itself, as the box runs it: a new base image can break the
+      # build or the start with every step above green.
+      - name: Smoke test of the image (mock provider)
         run: |
-          node src/migrate.ts
-          node src/index.ts &
+          docker build -t relay .
+          docker run --network host -e DATABASE_URL relay bun --no-env-file src/migrate.ts
+          docker run -d --name relay --network host -e DATABASE_URL -e PUSH_PROVIDER relay
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8787/healthz && break; sleep 1; done
-          node scripts/smoke.ts
-      # A new base image can break the build with every step above green.
-      - name: The image builds
-        run: docker build .
+          bun run smoke || { docker logs relay; exit 1; }

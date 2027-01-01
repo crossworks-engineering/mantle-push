@@ -70,15 +70,14 @@ sees only opaque blobs.
 
 ## 4. Stack & runtime
 
-- **Node + TypeScript + [Hono](https://hono.dev)**, run **directly via Node's
-  native type-stripping** (Node ≥ 22.6) — *no build step*. Source TS is the
-  deployable artifact. (Constraint: avoid strip-rejected TS — enums, namespaces,
-  constructor parameter properties.)
+- **Bun + TypeScript + [Hono](https://hono.dev)**, served by `Bun.serve`. Bun runs
+  the TS directly — *no build step*. Source TS is the deployable artifact. Bun is
+  also the package manager, the test runner and the type check.
 - **Its own Postgres**, isolated from Mantle's "brain" DB so relay metadata never
   mingles with user data.
 - **No external runtime deps for crypto**: APNs ES256 JWTs and FCM RS256 OAuth
   JWTs are signed with `node:crypto` directly (`src/push/jwt.ts`). Dependencies
-  are just `hono`, `@hono/node-server`, and `pg`.
+  are just `hono` and `pg`.
 - Mostly stateless: the only in-process state is the rate-limiter windows and the
   cached provider tokens (both reconstructible). Horizontal scaling would move the
   rate limiter to Redis (today it's per-process).
@@ -321,8 +320,7 @@ devices.
   fallback — they'd see only ciphertext anyway.
 - **Own Postgres over sharing Mantle's** — keeps relay metadata off the brain DB
   and matches the eventual move to a separate VPS.
-- **Run TS directly (no build)** — fewer moving parts for a small service; the
-  trade-off is avoiding a few TS features Node's stripper rejects.
+- **Run TS directly (no build)** — fewer moving parts for a small service.
 - **In-memory rate limiter** — fine for the single-process MVP; a multi-replica
   deploy moves it to Redis.
 

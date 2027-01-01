@@ -6,25 +6,23 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "bun": ">=1.5.0"
   },
-  "packageManager": "pnpm@11.1.2",
+  "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "node --watch --env-file=.env src/index.ts",
-    "start": "node src/index.ts",
-    "migrate": "node src/migrate.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "node --test",
-    "smoke": "node scripts/smoke.ts"
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "migrate": "bun src/migrate.ts",
+    "typecheck": "bun check",
+    "test": "bun test",
+    "smoke": "bun scripts/smoke.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^1.19.20",
     "hono": "^4.13.28",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
-    "@types/pg": "^8.23.1",
-    "typescript": "^5.9.3"
+    "@types/bun": "^1.5.0",
+    "@types/pg": "^8.23.1"
   }
 }

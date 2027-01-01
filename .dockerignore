@@ -1,0 +1,6 @@
+# The box builds the image in the folder that holds its live files.
+.env
+secrets/
+backups/
+.git/
+node_modules/

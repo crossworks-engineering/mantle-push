@@ -64,21 +64,20 @@ relay. `/notify` and `/enroll` are rate-limited per instance.
 ## Run it locally
 
 ```bash
-pnpm install
+bun install
 docker compose up -d db            # its own Postgres on :5544 (isolated from Mantle's)
-pnpm migrate                       # apply migrations/0001_init.sql
-pnpm dev                           # PUSH_PROVIDER=mock by default — no Apple/Google creds needed
-pnpm test                          # unit tests (node:test) — no DB/server needed
-pnpm smoke                         # end-to-end: register → enroll → notify → … (14 checks)
+bun run migrate                    # apply migrations/0001_init.sql
+bun run dev                        # PUSH_PROVIDER=mock by default — no Apple/Google creds needed
+bun run test                       # unit tests — no DB/server needed
+bun run smoke                      # end-to-end: register → enroll → notify → … (14 checks)
 ```
 
-`pnpm test` runs the built-in `node --test` runner over `src/**/*.test.ts`
-(tokens / ticket / ratelimit — the security-critical primitives; 36 checks, no
-DB or running server required). `pnpm smoke` is the integration test and needs a
-live relay. `pnpm typecheck` runs `tsc --noEmit`. The service runs TypeScript directly via
-Node's native type-stripping (Node ≥ 22.6) — there's no build step. (Avoid
-TS features strip-mode rejects: enums, namespaces, constructor parameter
-properties.)
+`bun run test` runs `bun test` over `src/**/*.test.ts` (tokens / ticket /
+ratelimit, and the APNs client against a local HTTP/2 server; no DB or running
+server required). `bun run smoke` is the integration test and needs a live relay.
+`bun run typecheck` runs `bun check`. Bun runs the TypeScript directly — there's
+no build step. You need Bun at the version `packageManager` names in
+`package.json`; the `Dockerfile` names the same one.
 
 ### Provider modes
 
@@ -102,10 +101,10 @@ src/
     ticket.ts     mint + verify enrollment tickets (HMAC)
     store.ts      the only module that touches SQL
     ratelimit.ts  per-instance fixed-window limiter
-    *.test.ts     node:test units for tokens / ticket / ratelimit
+    *.test.ts     unit tests for tokens / ticket / ratelimit
   push/
     index.ts      provider selection + per-platform dispatch
-    apns.ts       APNs HTTP/2 + JWT
+    apns.ts       APNs HTTP/2 + JWT (apns.test.ts: against a local server)
     fcm.ts        FCM v1 + OAuth
     mock.ts       credential-less local provider
     jwt.ts        ES256 / RS256 signing (node:crypto, no deps)

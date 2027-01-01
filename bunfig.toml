@@ -1,0 +1,3 @@
+[install]
+# A day, as in the other MantleOS repos: a bad release is mostly found within hours.
+minimumReleaseAge = 86400

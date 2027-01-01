@@ -1,7 +1,7 @@
 // Tiny forward-only migration runner. Applies every *.sql in ./migrations in
 // lexical order exactly once, tracked in a _migrations table. Idempotent.
 //
-//   node src/migrate.ts        (or: pnpm migrate)
+//   bun src/migrate.ts         (or: bun run migrate)
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

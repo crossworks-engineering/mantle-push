@@ -3,8 +3,8 @@
 // Mantle (mints tokens/tickets), the app (enrolls), and the sender (notifies) —
 // against a running mantle-push with PUSH_PROVIDER=mock.
 //
-//   node src/migrate.ts && node src/index.ts &   # in one shell
-//   node scripts/smoke.ts                          # in another
+//   bun src/migrate.ts && bun src/index.ts &     # in one shell
+//   bun scripts/smoke.ts                           # in another
 //
 // Exits non-zero on the first failed assertion.
 

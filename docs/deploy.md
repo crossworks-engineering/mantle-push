@@ -17,7 +17,7 @@ nothing is published to the host except Caddy's 80/443:
 | Container | Role |
 |---|---|
 | `mantle_push_caddy` | terminates TLS (auto Let's Encrypt for `push.crossworks.network`), proxies to `push:8787` |
-| `mantle_push` | the relay (Node, TS via type-stripping, no build step) |
+| `mantle_push` | the relay (Bun runs the TS, no build step) |
 | `mantle_push_db` | the relay's own Postgres (`instances` + `devices`) |
 
 - `docker-compose.yml` — base (relay + db).
@@ -62,13 +62,13 @@ docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --build
 ```
 
 Caddy auto-issues the TLS cert on the first request. The relay runs migrations on
-start (`node src/migrate.ts`) then serves.
+start (`bun src/migrate.ts`) then serves.
 
 ## Smoke-test a live deploy
 
 ```bash
 curl -s https://push.crossworks.network/healthz        # {"ok":true,"provider":"live"}
-BASE_URL=https://push.crossworks.network node scripts/smoke-live.ts
+BASE_URL=https://push.crossworks.network bun scripts/smoke-live.ts
 ```
 
 `smoke-live.ts` registers a throwaway instance, enrolls a fake iOS + Android
